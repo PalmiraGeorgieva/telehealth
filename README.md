@@ -1,191 +1,627 @@
-# Telehealth — Therapy Tracker
 
-> **Project status:** Work in progress (React Native exam project)
+# Telehealth
 
-Telehealth is a mobile application for organizing personal therapies, exercises, and progress. The MVP focuses on a simple, accessible experience: users will be able to sign in, manage their therapy sessions, and review their records.
+![React Native](https://img.shields.io/badge/React_Native-61DAFB?logo=react&logoColor=black)
+![Expo](https://img.shields.io/badge/Expo-000020?logo=expo)
+![Supabase](https://img.shields.io/badge/Supabase-3ECF8E?logo=supabase&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)
+![Android](https://img.shields.io/badge/Android-3DDC84?logo=android&logoColor=white)
 
-**Repository:** https://github.com/PalmiraGeorgieva/telehealth
-**Android APK:** _To be added after an EAS Build_
-**Exam submission deadline:** December 8, 2026, 15:59
+Telehealth is a mobile application designed to help parents,
+caregivers, and individuals organize and manage their therapies
+in one convenient place.
 
-## Tech Stack
+The application was developed as a final exam project for
+the React Native course at SoftUni.
 
-- **Mobile:** React Native, Expo, JavaScript
-- **Navigation:** React Navigation (Bottom Tabs + Native Stack)
-- **UI:** React Native components, StyleSheet, Ionicons
-- **Backend (planned):** Supabase Authentication, PostgreSQL, and Storage
-- **Android distribution (planned):** Expo Application Services (EAS Build)
+## Download the Application
 
-## Development Progress
+[Download Telehealth v1.0.0 – Android APK](https://github.com/PalmiraGeorgieva/telehealth/releases/download/v1.0.0/Telehealth-v1.0.0.apk)
 
-### Completed
+[GitHub Releases](https://github.com/PalmiraGeorgieva/telehealth/releases)
 
-- [x] Initialize Expo / React Native project
-- [x] Create project structure with `src/screens` and `src/navigation`
-- [x] Set up React Navigation
-- [x] Create Home, Therapies, and Profile screens (initial UI)
-- [x] Implement Bottom Tab Navigator
-- [x] Add Ionicons to bottom tabs
-- [x] Apply initial green theme and screen styling
-- [x] Compose Bottom Tab Navigator with Native Stack Navigator
-- [x] Create initial Therapy Form and Therapy Details screens
-- [x] Navigate from Therapies to Therapy Form using **Add New Therapy**
-- [x] Create public GitHub repository
+### Android Installation
 
-### In progress / Awaiting verification
+1. Download the APK file on your Android device.
+2. Open the downloaded file.
+3. Allow installation from the download source if required.
+4. Install and launch Telehealth.
+5. Register a new account and start managing your therapies.
 
-- [x] Implement and test Therapy Form with name, description, duration, and validation (initial code drafted; phone test not yet confirmed)
-- [x] Confirm latest navigation changes are committed and pushed
+An internet connection is required to access the backend services.
 
-### Planned
+The current release has been tested on a physical Android device.
 
-- [x] Add therapy type selector and date picker (non-text inputs)
-- [x] Connect app to Supabase
-- [x] Implement registration, login, and logout
-- [x] Protect authenticated screens and persist login session
-- [x] Fetch therapy list from Supabase (READ)
-- [x] Save new therapies (CREATE)
-- [x] Edit existing therapies (UPDATE)
-- [x] Delete therapies (DELETE)
-- [x] Navigate from therapy list to details with a therapy ID in route params
-- [x] Add loading, empty, error, and pull-to-refresh states
-- [x] Add profile image selection and upload (native feature)
-- [ ] Polish responsiveness, safe areas, keyboard handling, and validation
-- [ ] Test the complete user flow on Android
-- [ ] Produce an Android APK using EAS Build and add its link above
-- [ ] Add screenshots and final documentation
-- [ ] Complete and verify the Functional Guide below
+## Key Features
 
-## Screens and Navigation
+- User registration, login, and logout
+- Persistent authentication sessions
+- Protected navigation
+- Personalized therapy dashboard
+- Complete therapy CRUD operations
+- Upcoming therapies overview
+- Next therapy preview
+- Pull-to-refresh functionality
+- Swipe gestures for quick actions
+- Form validation
+- Native date picker
+- Therapy type selection
+- Profile photo selection and upload
+- Persistent Light and Dark themes
+- Loading, error, and empty states
+- Cloud database and storage
 
-```text
-App
-└── Main Stack Navigator [implemented]
-    ├── MainTabs [implemented]
-    │   ├── Home [initial UI]
-    │   ├── Therapies [initial UI]
-    │   └── Profile [initial UI]
-    ├── TherapyDetails [placeholder]
-    └── TherapyForm [placeholder / form in progress]
 
-Planned authentication flow:
-App
-├── Auth Navigator (guest)
-│   ├── Login
-│   └── Register
-└── Main Stack Navigator (authenticated)
-```
+## Screenshots
 
-The Therapy Details screen exists as a placeholder, but the **list → details** interaction with a passed ID is not implemented yet.
+### Dashboard – Light & Dark Mode
 
-## Getting Started
+<p align="center">
+  <img src="screenshots/dashboard-light.png" width="240" alt="Light Dashboard" />
+  <img src="screenshots/dashboard-dark.png" width="240" alt="Dark Dashboard" />
+</p>
+
+### Authentication
+
+<p align="center">
+  <img src="screenshots/login.png" width="240" alt="Login" />
+  <img src="screenshots/register-light.png" width="240" alt="Registration Light Mode" />
+  <img src="screenshots/register-dark.png" width="240" alt="Registration Dark Mode" />
+</p>
+
+### Therapy Management
+
+<p align="center">
+  <img src="screenshots/therapies.png" width="240" alt="Therapies List" />
+  <img src="screenshots/therapy-details.png" width="240" alt="Therapy Details" />
+  <img src="screenshots/therapy-form.png" width="240" alt="Create Therapy" />
+</p>
+
+### User Profile & Settings
+
+<p align="center">
+  <img src="screenshots/profile.png" width="240" alt="User Profile and Settings" />
+</p>
+
+
+## Technologies Used
+
+| Technology | Purpose |
+| --- | --- |
+| React Native | Mobile application development |
+| Expo | Development environment and native APIs |
+| JavaScript | Application logic |
+| React Navigation | Stack and Bottom Tab navigation |
+| Supabase Authentication | User authentication |
+| Supabase PostgreSQL | Database and persistent data |
+| Supabase Storage | Profile photo storage |
+| AsyncStorage | Local persistence |
+| React Context API | Theme management |
+| Expo Image Picker | Image selection |
+| Expo Image Manipulator | Image processing |
+| React Native Gesture Handler | Swipe gestures |
+| React Native Reanimated | Gesture animations |
+| EAS Build | Android APK generation |
+
+## Installation and Local Development
 
 ### Prerequisites
 
-- Node.js and npm
-- Expo Go on an Android device (for development)
+- Node.js
+- npm
+- Git
+- Expo Go or a compatible development environment
+- Supabase project
 
-### Local development
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/PalmiraGeorgieva/telehealth.git
 cd telehealth
+```
+
+### 2. Install dependencies
+
+```bash
 npm install
+```
+
+### 3. Configure environment variables
+
+Create a `.env` file in the root directory:
+
+```env
+EXPO_PUBLIC_SUPABASE_URL=your_supabase_project_url
+EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your_supabase_publishable_key
+```
+
+When using your own Supabase project, configure the
+authentication service, therapies table, storage bucket,
+and corresponding Row Level Security policies.
+
+Never include a Supabase service role key in a mobile application.
+
+### 4. Start the application
+
+```bash
 npx expo start
 ```
 
-Scan the QR code with Expo Go. If updates are not reflected, reload the app from the Expo terminal (`r`) or restart with `npx expo start --clear`.
+Scan the QR code using Expo Go on a compatible Android device.
 
-> **Configuration (planned):** Once Supabase is integrated, document the required environment variables here. Do not commit credentials or service-role keys.
+To restart Expo and clear its cache:
 
-## Functional Guide — Draft
+```bash
+npx expo start --clear
+```
 
-_This section follows the SoftUni React Native Functional Guide structure. Items marked **Planned** describe the intended behavior, not completed functionality._
+### 5. Generate an Android APK
 
-### 1. Project Overview
+Configure an Expo account and the required environment
+variables for the EAS preview environment.
 
-**Application name:** Telehealth — Therapy Tracker
-**Category:** Health / Productivity
-**Purpose:** Help users organize therapy sessions and track related information through a mobile interface. The first version focuses on personal therapy records rather than medical consultations or clinical advice.
-
-### 2. User Access & Permissions
-
-**Guest — Planned:** Access Login and Register screens only.
-**Authenticated user — Planned:** Access Home, Therapies, Profile, Therapy Details, and Therapy Form; create, edit, and delete their own therapy records.
-
-### 3. Authentication & Session Handling — Planned
-
-On app launch, check the saved Supabase session. If no valid session exists, show authentication screens. After successful login or registration, show the main application. Logout clears the active session and returns to the authentication flow. Persist the session securely and verify behavior after app restart.
-
-### 4. Navigation Structure
-
-**Implemented:** Bottom Tab Navigator with Home, Therapies, and Profile, nested inside a Native Stack Navigator with Therapy Form and Therapy Details.
-**Planned:** Separate Auth Navigator and protected root navigation based on session state.
-
-### 5. List → Details Flow — Planned
-
-Display the user's therapies in a list on the Therapies screen. Selecting an item will navigate to `TherapyDetails` with its `therapyId` passed through route parameters. The details screen will fetch or display the selected record.
-
-### 6. Data Source & Backend — Planned
-
-**Backend:** Supabase (PostgreSQL, Authentication, Storage).
-**READ:** Fetch the signed-in user's therapy records.
-**CREATE:** Save a validated Therapy Form.
-**UPDATE:** Edit an existing therapy.
-**DELETE:** Remove a therapy after confirmation.
-Refresh the list after mutations and support pull-to-refresh. No hardcoded therapy records will be used as the final data source.
-
-### 7. Forms & Validation — In progress / Planned
-
-**Therapy Form:** Name (required), description (required), and duration (positive whole number). The first version of the form is drafted but not yet confirmed as tested.
-**Additional inputs — Planned:** Therapy type picker and date picker.
-**Authentication forms — Planned:** Email and password with required, format, and minimum-length rules.
-**Keyboard handling:** Use `KeyboardAvoidingView` and scrollable content; test on Android.
-
-### 8. Native Device Features — Planned
-
-Use Expo ImagePicker to select a profile image and upload it to Supabase Storage. Show the selected image on the Profile screen.
-
-### 9. Typical User Flow — Planned
-
-1. Open the app and sign in or register.
-2. Navigate to Therapies and view the list.
-3. Add a therapy with validated fields.
-4. Open its details, edit it, or delete it.
-5. Visit Profile to change the profile photo.
-6. Log out; sign in again with session handling verified.
-
-### 10. Error & Edge Case Handling — Planned
-
-Show clear messages for invalid form input, authentication failures, network errors, missing records, and empty lists. Display loading indicators during requests and provide a way to retry failed operations.
-
-## Exam Checklist
-
-- [x] Two composed navigators, including a Stack Navigator
-- [x] Five screen components created (Home, Therapies, Profile, Therapy Form, Therapy Details)
-- [ ] At least three screens with real dynamic data/behavior
-- [ ] Reachable list → details flow with route parameters
-- [ ] Login, Register, Logout; protected routes; session persistence
-- [ ] External API and persisted data (no hardcoded final data)
-- [ ] GET, POST, PUT/PATCH; DELETE recommended
-- [ ] Pull-to-refresh and loading/error states
-- [ ] Two non-text input types
-- [ ] Three validated fields, including one with multiple rules
-- [ ] Keyboard and safe-area behavior tested
-- [ ] One meaningful native feature
-- [ ] Functional Android APK and prominent download link
-- [ ] At least five meaningful commits across three different days (verify in Git history)
-- [ ] Functional Guide finalized in this README
-- [ ] Final Android testing and exam submission
-
-## Next Milestones
-
-1. Finish and test Therapy Form UI and validation.
-2. Add date and therapy-type inputs.
-3. Integrate Supabase Auth and database.
-4. Implement therapy CRUD, details routing, and refresh states.
-5. Implement profile image upload, finish testing, and generate APK.
+```bash
+npx eas-cli@latest build --platform android --profile preview
+```
 
 ---
 
-_This README is a living development plan. Update checkboxes only after the corresponding feature has been implemented and tested._
+# Functional Guide
+
+## 1. Project Overview
+
+**Application Name:** Telehealth
+
+**Application Category / Topic:** Healthcare, Therapy Management
+and Productivity
+
+**Main Purpose:**
+
+Telehealth helps parents, caregivers, and individuals organize
+therapy information in a centralized mobile application.
+Users can create, view, update, and delete therapy records,
+including their type, description, duration, and start date.
+The dashboard provides an overview of upcoming therapies,
+making therapy management more convenient and accessible.
+
+## 2. User Access & Permissions
+
+### Guest (Not Authenticated)
+
+Unauthenticated users can access:
+
+- Login screen
+- Register screen
+- Light and Dark theme selection
+
+Guests cannot access personal therapy records, the dashboard,
+or the profile screen.
+
+### Authenticated User
+
+Authenticated users can access:
+
+- Home Dashboard
+- Therapies List
+- Therapy Details
+- Add Therapy Form
+- Edit Therapy Form
+- Profile Screen
+
+Users can create, view, update, and delete their own therapy
+records, change their profile photo, switch between themes,
+and sign out.
+
+Each user's therapy records are associated with their
+authenticated user ID.
+
+## 3. Authentication & Session Handling
+
+### Authentication Flow
+
+1. When the application starts, it checks for an existing
+   Supabase authentication session.
+2. A loading indicator is displayed during the initial
+   authentication check.
+3. If a valid session exists, the authenticated navigation
+   structure is displayed.
+4. If no session exists, the user is redirected to the
+   Login screen.
+5. New users can create an account through the Register screen.
+6. After successful registration, the user can log in using
+   their credentials.
+7. Successful login provides access to the main application.
+8. On logout, the authentication session is cleared and
+   the guest navigation structure is displayed.
+
+### Session Persistence
+
+Supabase Authentication manages the user session.
+
+The application checks the stored session on startup and
+listens for authentication state changes.
+
+Users with a valid persisted session can access the
+application without entering their credentials again.
+
+## 4. Navigation Structure
+
+### Root Navigation Logic
+
+The application uses conditional navigation based on the
+current authentication state.
+
+Unauthenticated users can access Login and Register.
+
+Authenticated users can access the main application tabs,
+therapy details, and therapy forms.
+
+### Main Navigation
+
+The application uses two composed navigators:
+
+- Native Stack Navigator
+- Bottom Tab Navigator
+
+The Bottom Tab Navigator contains three main sections:
+
+| Tab | Description |
+| --- | --- |
+| Home | Dashboard and upcoming therapy overview |
+| Therapies | List and management of therapy records |
+| Profile | User information and application settings |
+
+### Nested Navigation
+
+The Bottom Tab Navigator is nested within the root
+Native Stack Navigator.
+
+The authenticated stack also contains the Therapy Details
+and Therapy Form screens.
+
+The Therapy Form screen is reused for both creating and
+editing therapy records.
+
+### Navigation Overview
+
+```text
+Root Stack Navigator
+|
+|-- Guest Navigation
+|   |-- Login
+|   |-- Register
+|
+|-- Authenticated Navigation
+    |-- Main Tabs
+    |   |-- Home
+    |   |-- Therapies
+    |   |-- Profile
+    |
+    |-- Therapy Details
+    |-- Therapy Form
+```
+
+## 5. List to Details Flow
+
+### List / Overview Screen
+
+The Therapies screen displays the authenticated user's
+therapy records using a FlatList.
+
+Records are ordered by their start date.
+
+Each therapy card provides an overview of the stored
+therapy information.
+
+Users can refresh the list by pulling down on the screen
+or select a therapy to view its details.
+
+The Add Therapy button opens the therapy creation form.
+
+### Details Screen
+
+When a user selects a therapy card, the application
+navigates to the Therapy Details screen.
+
+The selected therapy ID is passed through navigation
+route parameters.
+
+The application retrieves the corresponding record
+from Supabase and displays:
+
+- Therapy name
+- Therapy type
+- Description
+- Duration
+- Start date
+
+Users can edit or delete the selected therapy.
+
+The Next Therapy card on the Home screen also provides
+navigation to the corresponding details screen.
+
+## 6. Data Source & Backend
+
+### Backend Type
+
+Telehealth uses Supabase as a real cloud backend.
+
+The backend provides:
+
+- PostgreSQL database
+- User authentication
+- Persistent therapy records
+- Profile image storage
+- Row Level Security
+
+### Database Structure
+
+The main database table is `therapies`.
+
+| Column | Data Type | Description |
+| --- | --- | --- |
+| id | UUID | Unique therapy identifier |
+| user_id | UUID | Owner of the therapy record |
+| name | Text | Therapy name |
+| therapy_type | Text | Selected therapy category |
+| description | Text | Therapy description |
+| duration | Integer | Duration in minutes |
+| start_date | Date | Therapy start date |
+| created_at | Timestamp | Record creation time |
+
+### Data Security
+
+Therapy records are associated with the authenticated
+user's ID.
+
+Row Level Security policies restrict access to records
+owned by the authenticated user.
+
+Profile photos are stored in a private Supabase Storage
+bucket named `avatars`.
+
+Signed URLs are used to display stored profile photos.
+
+## 7. Data Operations (CRUD)
+
+### Read (GET)
+
+Therapy records are retrieved from Supabase using
+the `select()` operation.
+
+Data is displayed in:
+
+- Home Dashboard
+- Therapies List
+- Therapy Details
+
+The dashboard displays the total number of therapies,
+the number of upcoming therapies, and the next therapy
+based on its start date.
+
+### Create (POST)
+
+Users select Add Therapy and complete the therapy form.
+
+After successful validation, the application inserts
+the new record into Supabase using `insert()`.
+
+The record is associated with the authenticated user's ID.
+
+After saving, the application returns to the previous
+screen and refreshes the relevant data.
+
+### Update (PATCH)
+
+Users can edit an existing therapy through its details
+screen or the available swipe action.
+
+The therapy ID is passed to the Therapy Form screen.
+
+Existing information is loaded and displayed in the form.
+
+After validation, the record is updated using `update()`.
+
+The relevant screens refresh their data after navigation.
+
+### Delete (DELETE)
+
+Users can delete a therapy from its details screen or
+through the available swipe action.
+
+A confirmation dialog is displayed before deletion.
+
+After confirmation, the record is removed from Supabase
+using `delete()`.
+
+The interface is updated to reflect the deleted record.
+
+## 8. Forms & Validation
+
+The application uses controlled form inputs and
+client-side validation.
+
+Validation messages are displayed below the corresponding
+fields, helping users identify and correct invalid input.
+
+The application includes standard text inputs and
+non-standard input components:
+
+- Therapy type picker
+- Native date picker
+
+The therapy form supports scrolling and keyboard-aware
+spacing to prevent the keyboard from covering form fields.
+
+## 9. Forms Used & Validation Rules
+
+### Login Form
+
+| Field | Validation |
+| --- | --- |
+| Email | Required, email format validation |
+| Password | Required |
+
+### Registration Form
+
+| Field | Validation |
+| --- | --- |
+| Email | Required, email format validation |
+| Password | Required, minimum 6 characters |
+| Confirm Password | Required to match the password |
+
+### Therapy Form
+
+| Field | Validation |
+| --- | --- |
+| Therapy Name | Required, minimum 3 characters |
+| Therapy Type | Selection required |
+| Description | Required |
+| Duration | Required, positive integer |
+| Start Date | Selected through a native date picker |
+
+The same Therapy Form component is used for both
+creating and updating therapy records.
+
+Invalid form data prevents submission.
+
+Loading states help prevent duplicate submissions.
+
+## 10. Native Device Features
+
+### Image Picker
+
+The application uses Expo Image Picker to allow users
+to select a profile photo from their device's media library.
+
+The feature is available on the Profile screen.
+
+The application requests the required media library
+permission before accessing the image library.
+
+Selected images are processed using Expo Image Manipulator
+and uploaded to Supabase Storage.
+
+The profile photo is retrieved when the user returns
+to the Profile screen.
+
+### Native Date Picker
+
+The application uses a native Android date picker
+to select the therapy start date.
+
+This provides a familiar and convenient date selection
+experience.
+
+### Gestures and Animations
+
+React Native Gesture Handler and React Native Reanimated
+are used to provide swipe interactions.
+
+Users can swipe the Next Therapy card on the Home
+screen to reveal Edit and Delete actions.
+
+### Pull-to-Refresh
+
+The Therapies screen supports pull-to-refresh.
+
+Users can manually retrieve the latest therapy records
+without restarting the application.
+
+## 11. Typical User Flow
+
+1. The user launches Telehealth.
+2. The user registers a new account or logs in.
+3. The Home Dashboard displays the therapy overview.
+4. The user opens the Therapies tab.
+5. The user selects Add Therapy.
+6. The user completes and submits the therapy form.
+7. The newly created therapy appears in the list.
+8. The user selects the therapy to view its details.
+9. The user can edit or delete the therapy.
+10. The user can access their profile, change their photo,
+    or switch between Light and Dark themes.
+11. The user can sign out of the application.
+
+## 12. Error & Edge Case Handling
+
+### Authentication Errors
+
+Invalid credentials and authentication errors are
+handled through user-friendly error messages.
+
+Form validation prevents submission of incomplete
+or incorrectly formatted credentials.
+
+### Network and Data Errors
+
+Asynchronous backend operations use error handling
+to manage failed requests.
+
+Loading indicators are displayed while data is being
+retrieved or submitted.
+
+The application provides feedback when an operation fails.
+
+### Empty or Missing Data
+
+The application displays appropriate empty states
+when no therapy records are available.
+
+The dashboard handles situations where the user
+has no upcoming therapies.
+
+The details screen handles unavailable therapy records.
+
+### Additional Handling
+
+- Confirmation before deleting therapy records
+- Prevention of duplicate form submissions
+- Image selection cancellation handling
+- Media library permission handling
+- Profile image upload error handling
+
+---
+
+## User Interface & Accessibility
+
+Telehealth provides a clean and consistent interface
+with a healthcare-inspired green color palette.
+
+The application includes:
+
+- Light and Dark themes
+- Persistent theme preferences
+- Consistent navigation icons
+- Safe area support
+- Configured status bar
+- Scrollable forms
+- Visual feedback for user actions
+
+## Future Development
+
+Planned improvements include:
+
+- Recurring therapy schedules
+- Local notifications and therapy reminders
+- Therapy calendar view
+- Improved email validation
+- Extended therapy management features
+
+## Project Status
+
+Current release: **v1.0.0**
+
+Platform: **Android**
+
+Build system: **Expo Application Services (EAS)**
+
+Developed as a React Native final exam project at SoftUni.
+
+## Author
+
+**Palmira Georgieva**
+
+JavaScript Developer | React & React Native
+
+[GitHub Profile](https://github.com/PalmiraGeorgieva)
