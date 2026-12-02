@@ -11,7 +11,7 @@ Telehealth is a mobile application designed to help parents,
 caregivers, and individuals organize and manage their therapies
 in one convenient place.
 
-SoftUni - [React Native Course](https://softuni.bg/trainings/5152/react-native-october-2026) Project
+SoftUni - [React Native Course](https://softuni.bg/trainings/5152/react-native-october-2026) Exam Project
 
 ## Download the Application
 
