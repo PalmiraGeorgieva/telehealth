@@ -30,7 +30,7 @@ export default function TherapiesScreen({ navigation }) {
                 throw new Error('Please log in again.');
             }
 
-            const { data, error: fetchError } = await supabase.from('therapies').select('id, name, therapy_type, description, duration, start_date')
+            const { data, error: fetchError } = await supabase.from('therapies').select('id, name, therapy_type, description, duration, start_date, start_time')
                 .eq('user_id', user.id)
                 .order('start_date', { ascending: true});
 
@@ -78,18 +78,40 @@ export default function TherapiesScreen({ navigation }) {
            <View style={styles.cardHeader}>
             <Text style={styles.cardTitle}>{item.name}</Text>
             <Ionicons name='chevron-forward' size={20} color={theme.primary} />
-           </View>
-           <Text style={styles.cardType}>{item.therapy_type}</Text>
-           <View style={styles.infoRow}>
-               <Ionicons name='calendar-outline' size={16} color={theme.primary} />
-               <Text style={styles.infoText}>{formatDate(item.start_date)}</Text>
-               <Ionicons
-                    name="time-outline"
+            </View>
+            <Text style={styles.cardType}>{item.therapy_type}</Text>
+            <View style={styles.infoRow}>
+                <Ionicons
+                    name='calendar-outline'
                     size={16}
                     color={theme.primary}
                 />
-                <Text style={styles.infoText}>{item.duration} min</Text>
-           </View>
+                <Text style={styles.infoText}>
+                    {formatDate(item.start_date)}
+                </Text>
+
+                {item.start_time && (
+                    <>
+                        <Ionicons
+                            name='alarm-outline'
+                            size={16}
+                            color={theme.primary}
+                        />
+                        <Text style={styles.infoText}>
+                            {item.start_time.slice(0, 5)}
+                        </Text>
+                    </>
+                )}
+
+                <Ionicons
+                    name='time-outline'
+                    size={16}
+                    color={theme.primary}
+                />
+                <Text style={styles.infoText}>
+                    {item.duration} min
+                </Text>
+            </View>
         </Pressable>
     );
 

@@ -164,6 +164,16 @@ export default function TherapyDetailsScreen({ route, navigation }) {
                 </View>
                 <View style={styles.infoRow}>
                     <Ionicons
+                        name='alarm-outline'
+                        size={20}
+                        color={theme.primary}
+                    />
+                    <Text style={styles.infoText}>
+                        {therapy.start_time?.slice(0, 5) || 'No time specified'}
+                    </Text>
+                </View>
+                <View style={styles.infoRow}>
+                    <Ionicons
                       name='time-outline'
                       size={20}
                       color={theme.primary}

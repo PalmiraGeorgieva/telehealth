@@ -18,6 +18,7 @@ export default function TherapyFormScreen({ route, navigation }) {
     const [errors, setErrors] = useState({});
     const [therapyType, setTherapyType] = useState('');
     const [startDate, setStartDate] = useState(new Date());
+    const [startTime, setStartTime] = useState(null);
     const [saving, setSaving] = useState(false);
     const [keyboardHeight, setKeyboardHeight] = useState(0);
 
@@ -67,6 +68,17 @@ export default function TherapyFormScreen({ route, navigation }) {
 
                 setStartDate(new Date(year, month - 1, day));
             }
+
+            if(data.start_time) {
+                const [hours, minutes] = data.start_time.split(':').map(Number);
+
+                const time = new Date();
+                time.setHours(hours, minutes, 0, 0);
+
+                setStartTime(time);
+            } else {
+                setStartTime(null);
+            }
         };
         loadTherapy();
 
@@ -106,6 +118,21 @@ export default function TherapyFormScreen({ route, navigation }) {
                    setStartDate(selectedDate);
                 }
 
+            },
+        });
+    };
+
+    const openTimePicker = () => {
+        DateTimePickerAndroid.open({
+            value: startTime ?? new Date(),
+            mode: 'time',
+            display: 'default',
+            is24Hour: true,
+
+            onChange: (event, selectedTime) => {
+                if(event.type === 'set' && selectedTime != null){
+                    setStartTime(selectedTime);
+                }
             },
         });
     };
@@ -160,6 +187,10 @@ export default function TherapyFormScreen({ route, navigation }) {
             const day = String(startDate.getDate()).padStart(2, '0');
 
             const formattedDate = `${year}-${month}-${day}`;
+            const formattedTime = startTime
+              ? `${String(startTime.getHours()).padStart(2, '0')}:${String(startTime.getMinutes()).padStart(2, '0')}:00`
+              : null
+            ;
 
             const therapyData = {
                 name: name.trim(),
@@ -167,6 +198,7 @@ export default function TherapyFormScreen({ route, navigation }) {
                 description: description.trim(),
                 duration: Number(duration),
                 start_date: formattedDate,
+                start_time: formattedTime,
             };
 
             let result;
@@ -296,9 +328,25 @@ export default function TherapyFormScreen({ route, navigation }) {
                 <Text style={styles.dateText}>
                     {startDate.toLocaleDateString('bg-BG')}
                 </Text>
-             </Pressable>
+                </Pressable>
+                <Text style={styles.label}>Start Time</Text>
 
-            <Text style={styles.label}>Description *</Text>
+                <Pressable
+                    style={styles.dateButton}
+                    onPress={openTimePicker}
+                >
+                    <Text style={styles.dateText}>
+                        {startTime
+                            ? startTime.toLocaleTimeString('bg-BG', {
+                                hour: '2-digit',
+                                minute: '2-digit',
+                                hour12: false,
+                            })
+                            : 'Select start time...'}
+                    </Text>
+                </Pressable>
+
+                <Text style={styles.label}>Description *</Text>
             <TextInput
                style={[styles.input, styles.textArea]}
                placeholder='Describe your therapy...'

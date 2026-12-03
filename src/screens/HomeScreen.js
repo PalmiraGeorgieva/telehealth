@@ -30,7 +30,7 @@ export default function HomeScreen({ navigation }) {
 
             const { data, error: fetchError } = await supabase
                .from('therapies')
-               .select('id, name, start_date, duration')
+               .select('id, name, start_date, duration, start_time')
                .eq('user_id', user.id)
             ;
 
@@ -40,26 +40,35 @@ export default function HomeScreen({ navigation }) {
 
             const therapies = data ?? [];
 
-            const today = new Date();
-            const year = today.getFullYear();
-            const month = String(today.getMonth() + 1).padStart(2, '0');
-            const day = String(today.getDate()).padStart(2, '0');
-            const todayString = `${year}-${month}-${day}`;
+            const now = new Date();
 
-            const upcoming = therapies.filter(
-                (therapy) =>
-                    therapy.start_date &&
-                    therapy.start_date >= todayString
+            const upcoming = therapies.filter((therapy) => {
+                if (!therapy.start_date) return false;
 
-            )
+                const therapyDateTime = new Date(
+                    `${therapy.start_date}T${therapy.start_time || '23:59:59'}`
+                );
+
+                return therapyDateTime >= now;
+            });
 
             setTotalTherapies(therapies.length);
             setUpcomingTherapies(upcoming.length);
-            const sortedUpcoming = [...upcoming].sort(
-                (a, b) => a.start_date.localeCompare(b.start_date)
-            );
+
+            const sortedUpcoming = [...upcoming].sort((a, b) => {
+                const dateA = new Date(
+                    `${a.start_date}T${a.start_time || '23:59:59'}`
+                );
+
+                const dateB = new Date(
+                    `${b.start_date}T${b.start_time || '23:59;%9'}`
+                );
+
+                return dateA - dateB
+            });
 
             setNextTherapy(sortedUpcoming[0] ?? null);
+
 
         } catch (error) {
             setError(error.message || 'Failed to load dashboard.');
@@ -214,12 +223,16 @@ export default function HomeScreen({ navigation }) {
                                          </Text>
                                     </View>
                                     <Text style={styles.therapyName}>
-                                        {nextTherapy.name}
-                                    </Text>
-                                    <Text style={styles.therapyInfo}>
-                                        {nextTherapy.start_date} · {nextTherapy.duration} min
-                                    </Text>
-                                </Pressable>
+                                                {nextTherapy.name}
+                                            </Text>
+                                            <Text style={styles.therapyInfo}>
+                                                {nextTherapy.start_date}
+                                                {nextTherapy.start_time
+                                                    ? ` · ${nextTherapy.start_time.slice(0, 5)}`
+                                                    : ''}
+                                                {' · '}{nextTherapy.duration} min
+                                            </Text>
+                                        </Pressable>
                             </SwipeableTherapyCard>
                         ) : (
                             <View style={styles.nextCard}>
