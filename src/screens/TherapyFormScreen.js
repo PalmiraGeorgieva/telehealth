@@ -5,6 +5,16 @@ import {DateTimePickerAndroid} from '@react-native-community/datetimepicker';
 import { supabase } from '../lib/supabase';
 import { useAppTheme } from '../theme/ThemeContext';
 
+const weekDays = [
+    { label: 'Mon', value: 1 },
+    { label: 'Tue', value: 2 },
+    { label: 'Wed', value: 3 },
+    { label: 'Thu', value: 4 },
+    { label: 'Fri', value: 5 },
+    { label: 'Sat', value: 6 },
+    { label: 'Sun', value: 7 },
+]
+
 export default function TherapyFormScreen({ route, navigation }) {
     const { theme, isDark } = useAppTheme();
     const styles = createStyles(theme, isDark);
@@ -19,6 +29,9 @@ export default function TherapyFormScreen({ route, navigation }) {
     const [therapyType, setTherapyType] = useState('');
     const [startDate, setStartDate] = useState(new Date());
     const [startTime, setStartTime] = useState(null);
+    const [recurrence, setRecurrence] = useState('none');
+    const [recurrenceDays, setRecurrenceDays] = useState([]);
+    const [endDate, setEndDate] = useState(null);
     const [saving, setSaving] = useState(false);
     const [keyboardHeight, setKeyboardHeight] = useState(0);
 
@@ -61,6 +74,8 @@ export default function TherapyFormScreen({ route, navigation }) {
             setTherapyType(data.therapy_type ?? '');
             setDescription(data.description ?? '');
             setDuration(String(data.duration ?? ''));
+            setRecurrence(data.recurrence ?? 'none');
+            setRecurrenceDays(data.recurrence_days ?? []);
 
             if (data.start_date) {
                 const [year, month, day] =
@@ -78,6 +93,15 @@ export default function TherapyFormScreen({ route, navigation }) {
                 setStartTime(time);
             } else {
                 setStartTime(null);
+            }
+
+            if (data.end_date) {
+                const [year, month, day] =
+                    data.end_date.split('-').map(Number);
+
+                setEndDate(new Date(year, month - 1, day));
+            } else {
+                setEndDate(null);
             }
         };
         loadTherapy();
@@ -137,6 +161,34 @@ export default function TherapyFormScreen({ route, navigation }) {
         });
     };
 
+    const openEndDatePicker = () => {
+        DateTimePickerAndroid.open({
+            value: endDate ?? new Date(),
+            mode: 'date',
+            display: 'default',
+            minimumDate: startDate,
+
+            onChange: (event, selectedDate) => {
+                if (event.type === 'set' && selectedDate != null) {
+                   setEndDate(selectedDate);
+
+                   setErrors(prev => ({
+                    ...prev,
+                    endDate: '',
+                   }));
+                }
+            }
+        });
+    };
+
+    const toggleDay = (day) => {
+        setRecurrenceDays(prev => prev.includes(day) ? prev.filter(item => item !== day) : [...prev, day]);
+        setErrors(prev => ({
+            ...prev,
+            recurrenceDays: '',
+        }));
+    };
+
     const validateForm = () => {
         const newErrors = {};
 
@@ -161,6 +213,18 @@ export default function TherapyFormScreen({ route, navigation }) {
 
         if (!therapyType) {
             newErrors.therapyType = 'Please select a therapy type.';
+        }
+        if (recurrence === 'weekly' && recurrenceDays.length === 0) {
+            newErrors.recurrenceDays = 'Please select at least one day.';
+        }
+        if (
+            recurrence !== 'none' &&
+            endDate &&
+            endDate.toDateString() !== startDate.toDateString() &&
+            endDate < startDate
+        ) {
+            newErrors.endDate =
+                'End date cannot be before start date.';
         }
 
         setErrors(newErrors);
@@ -192,6 +256,15 @@ export default function TherapyFormScreen({ route, navigation }) {
               : null
             ;
 
+            const formattedEndDate =
+                recurrence !== 'none' && endDate
+                    ? `${endDate.getFullYear()}-${String(
+                        endDate.getMonth() + 1
+                    ).padStart(2, '0')}-${String(
+                        endDate.getDate()
+                    ).padStart(2, '0')}`
+                    : null;
+
             const therapyData = {
                 name: name.trim(),
                 therapy_type: therapyType,
@@ -199,6 +272,11 @@ export default function TherapyFormScreen({ route, navigation }) {
                 duration: Number(duration),
                 start_date: formattedDate,
                 start_time: formattedTime,
+                recurrence: recurrence,
+                recurrence_days: recurrence === 'weekly'
+                    ? recurrenceDays
+                    : [],
+                end_date: formattedEndDate,
             };
 
             let result;
@@ -345,6 +423,86 @@ export default function TherapyFormScreen({ route, navigation }) {
                             : 'Select start time...'}
                     </Text>
                 </Pressable>
+                <Text style={styles.label}>Repeat</Text>
+                <View style={styles.pickerContainer}>
+                    <Picker
+                       selectedValue={recurrence}
+                       onValueChange={(value) => setRecurrence(value)}
+                       style={styles.picker}
+                       dropdownIconColor={theme.primary}
+                    >
+                        <Picker.Item label='Does not repeat' value='none'/>
+                        <Picker.Item label='Daily' value='daily'/>
+                        <Picker.Item label='Weekly' value='weekly'/>
+                        <Picker.Item label='Monthly' value='monthly'/>
+                    </Picker>
+                </View>
+                {recurrence === 'weekly' && (
+                    <View>
+                        <Text style={styles.label}>Repeat on *</Text>
+                        <View style={styles.daysContainer}>
+                            {weekDays.map(day => (
+                                <Pressable
+                                  key={day.value}
+                                  style={[
+                                    styles.dayButton,
+                                    recurrenceDays.includes(day.value) &&
+                                        styles.selectedDayButton
+                                  ]}
+                                  onPress={() => toggleDay(day.value)}
+                                >
+                                   <Text style={[
+                                       styles.dayText,
+                                       recurrenceDays.includes(day.value) &&
+                                        styles.selectedDayText
+
+                                   ]}>{day.label}</Text>
+                                </Pressable>
+                            ))}
+                        </View>
+                        {errors.recurrenceDays ? (
+                            <Text style={styles.errorText}>
+                                {errors.recurrenceDays}
+                            </Text>
+                        ) : null}
+                    </View>
+                )}
+
+                {recurrence !== 'none' && (
+                    <>
+                        <Text style={styles.label}>End Date</Text>
+                        <Pressable
+                            style={styles.dateButton}
+                            onPress={openEndDatePicker}
+                        >
+                            <Text style={styles.dateText}>
+                                {endDate
+                                    ? endDate.toLocaleDateString('bg-BG')
+                                    : 'Select end date...'}
+                            </Text>
+                        </Pressable>
+                        {endDate && (
+                            <Pressable
+                                onPress={() => {
+                                    setEndDate(null);
+                                    setErrors(prev => ({
+                                        ...prev,
+                                        endDate: '',
+                                    }))
+                                }}
+                            >
+                                <Text style={{ color: theme.primary }}>
+                                    Clear end date
+                                </Text>
+                            </Pressable>
+                        )}
+                        {errors.endDate ? (
+                            <Text style={styles.errorText}>
+                                {errors.endDate}
+                            </Text>
+                        ) : null}
+                    </>
+                        )}
 
                 <Text style={styles.label}>Description *</Text>
             <TextInput
@@ -503,5 +661,39 @@ const createStyles = (theme, isDark) => StyleSheet.create({
     dateText: {
         fontSize: 16,
         color: theme.text,
+    },
+    daysContainer: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        gap: 4,
+        marginBottom: 12,
+    },
+
+    dayButton: {
+        flex: 1,
+        aspectRatio: 1,
+        borderRadius: 50,
+        borderWidth: 1,
+        borderColor: theme.primary,
+        backgroundColor: theme.surface,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    selectedDayButton: {
+        backgroundColor: theme.primary,
+    },
+    dayText: {
+        color: theme.primary,
+        fontWeight: '600',
+        fontSize: 11,
+    },
+    selectedDayText: {
+        color: isDark ? theme.background : '#FFF',
+    },
+    clearDateText: {
+        color: theme.danger,
+        fontSize: 13,
+        textAlign: 'right',
+        marginBottom: 12,
     },
 });

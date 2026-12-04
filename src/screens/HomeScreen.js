@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabase';
 import { useAppTheme } from '../theme/ThemeContext';
 import { Ionicons } from '@expo/vector-icons';
 import SwipeableTherapyCard from '../components/SwipeableTherapyCard';
+import { getNextOccurrence } from '../utils/scheduling';
 
 export default function HomeScreen({ navigation }) {
     const { theme } = useAppTheme();
@@ -30,7 +31,7 @@ export default function HomeScreen({ navigation }) {
 
             const { data, error: fetchError } = await supabase
                .from('therapies')
-               .select('id, name, start_date, duration, start_time')
+               .select('id, name, start_date, duration, start_time,recurrence, recurrence_days, end_date')
                .eq('user_id', user.id)
             ;
 
@@ -42,32 +43,17 @@ export default function HomeScreen({ navigation }) {
 
             const now = new Date();
 
-            const upcoming = therapies.filter((therapy) => {
-                if (!therapy.start_date) return false;
-
-                const therapyDateTime = new Date(
-                    `${therapy.start_date}T${therapy.start_time || '23:59:59'}`
-                );
-
-                return therapyDateTime >= now;
-            });
+            const upcoming = therapies
+                .map(therapy => ({
+                    ...therapy,
+                    nextOccurrence: getNextOccurrence(therapy, now),
+                }))
+                .filter(therapy => therapy.nextOccurrence !== null)
+                .sort((a, b) => a.nextOccurrence - b.nextOccurrence);
 
             setTotalTherapies(therapies.length);
             setUpcomingTherapies(upcoming.length);
-
-            const sortedUpcoming = [...upcoming].sort((a, b) => {
-                const dateA = new Date(
-                    `${a.start_date}T${a.start_time || '23:59:59'}`
-                );
-
-                const dateB = new Date(
-                    `${b.start_date}T${b.start_time || '23:59;%9'}`
-                );
-
-                return dateA - dateB
-            });
-
-            setNextTherapy(sortedUpcoming[0] ?? null);
+            setNextTherapy(upcoming[0] ?? null);
 
 
         } catch (error) {
@@ -193,65 +179,77 @@ export default function HomeScreen({ navigation }) {
                         </View>
                     </View>
 
-                    <View style={styles.nextCardContainer}>
-                        {nextTherapy ? (
-                            <SwipeableTherapyCard
-                                key={nextTherapy.id}
-                                onEdit={() =>
-                                    navigation.navigate('TherapyForm', {
-                                        therapyId: nextTherapy.id,
-                                    })
-                                }
-                                onDelete={() => handleDelete(nextTherapy.id)}
-                            >
-                                <Pressable
-                                   style={styles.nextCard}
-                                   onPress={() =>
-                                    navigation.navigate('TherapyDetails', {
-                                        therapyId: nextTherapy.id,
-                                    })
-                                   }
-                                >
-                                    <View style={styles.nextHeader}>
-                                        <Ionicons
-                                             name='calendar-outline'
-                                             size={24}
-                                             color={theme.primary}
-                                         />
-                                         <Text style={styles.nextTitle}>
-                                            Next Therapy
-                                         </Text>
-                                    </View>
-                                    <Text style={styles.therapyName}>
+                            <View style={styles.nextCardContainer}>
+                                {nextTherapy ? (
+                                    <SwipeableTherapyCard
+                                        key={nextTherapy.id}
+                                        onEdit={() =>
+                                            navigation.navigate('TherapyForm', {
+                                                therapyId: nextTherapy.id,
+                                            })
+                                        }
+                                        onDelete={() => handleDelete(nextTherapy.id)}
+                                    >
+                                        <Pressable
+                                            style={styles.nextCard}
+                                            onPress={() =>
+                                                navigation.navigate('TherapyDetails', {
+                                                    therapyId: nextTherapy.id,
+                                                })
+                                            }
+                                        >
+                                            <View style={styles.nextHeader}>
+                                                <Ionicons
+                                                    name="calendar-outline"
+                                                    size={24}
+                                                    color={theme.primary}
+                                                />
+                                                <Text style={styles.nextTitle}>
+                                                    Next Therapy
+                                                </Text>
+                                            </View>
+
+                                            <Text style={styles.therapyName}>
                                                 {nextTherapy.name}
                                             </Text>
+
                                             <Text style={styles.therapyInfo}>
-                                                {nextTherapy.start_date}
+                                                {nextTherapy.nextOccurrence.toLocaleDateString('bg-BG')}
+
                                                 {nextTherapy.start_time
-                                                    ? ` · ${nextTherapy.start_time.slice(0, 5)}`
+                                                    ? ` · ${nextTherapy.nextOccurrence.toLocaleTimeString(
+                                                        'bg-BG',
+                                                        {
+                                                            hour: '2-digit',
+                                                            minute: '2-digit',
+                                                            hour12: false,
+                                                        }
+                                                    )}`
                                                     : ''}
+
                                                 {' · '}{nextTherapy.duration} min
                                             </Text>
                                         </Pressable>
-                            </SwipeableTherapyCard>
-                        ) : (
-                            <View style={styles.nextCard}>
-                                <View style={styles.nextHeader}>
-                                    <Ionicons
-                                        name='calendar-outline'
-                                        size={24}
-                                        color={theme.primary}
-                                    />
-                                    <Text style={styles.nextTitle}>
-                                        Next Therapy
-                                    </Text>
-                                </View>
-                                <Text style={styles.therapyInfo}>
-                                    No upcoming therapies.
-                                </Text>
-                            </View>
-                        )}
-                    </View>
+                                    </SwipeableTherapyCard>
+                                ) : (
+                                    <View style={styles.nextCard}>
+                                        <View style={styles.nextHeader}>
+                                            <Ionicons
+                                                name="calendar-outline"
+                                                size={24}
+                                                color={theme.primary}
+                                            />
+                                            <Text style={styles.nextTitle}>
+                                                Next Therapy
+                                            </Text>
+                                        </View>
+
+                                        <Text style={styles.therapyInfo}>
+                                            No upcoming therapies.
+                                        </Text>
+                                    </View>
+    )}
+</View>
                 </>
             )}
         </ScrollView>
