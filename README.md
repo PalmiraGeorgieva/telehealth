@@ -15,7 +15,7 @@ SoftUni - [React Native Course](https://softuni.bg/trainings/5152/react-native-o
 
 ## Download the Application
 
-[Download Telehealth v1.0.0 – Android APK](https://github.com/PalmiraGeorgieva/telehealth/releases/download/v1.0.0/Telehealth-v1.0.0.apk)
+[Download Telehealth v1.1.0 APK](https://github.com/PalmiraGeorgieva/telehealth/releases/download/v1.1.0/Telehealth-v1.1.0.apk)
 
 [GitHub Releases](https://github.com/PalmiraGeorgieva/telehealth/releases)
 
@@ -90,6 +90,14 @@ The following screenshots show the v1.0.0 interface.
   <img src="screenshots/recurrence-options.png" width="240" alt="Therapy Recurrence Options" />
   <img src="screenshots/reminder-options.png" width="240" alt="Therapy Reminder Options" />
 </p>
+
+### Local Notification on Android
+
+<p align="center">
+  <img src="screenshots/therapy-notification.png" width="240" alt="Local Therapy Reminder on Android" />
+</p>
+
+Local therapy notifications successfully tested on a physical Android device using the standalone v1.1.0 APK.
 
 ### User Profile & Settings
 
@@ -658,15 +666,12 @@ Planned improvements include:
 
 ## Project Status
 
-Current published APK release: **v1.0.0**
-
-Current source version: **v1.1.0** (standalone Android build and testing pending)
-
-Platform: **Android**
-
-Build system: **Expo Application Services (EAS)**
-
-Developed as a React Native final exam project at SoftUni.
+- Current release: v1.1.0
+- Status: Completed
+- Android APK: Available
+- Tested on a physical Android device
+- Recurring therapies: Implemented
+- Local notifications: Implemented and tested
 
 ## Author
 
