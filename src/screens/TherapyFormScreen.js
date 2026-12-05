@@ -4,6 +4,7 @@ import { Picker } from '@react-native-picker/picker';
 import {DateTimePickerAndroid} from '@react-native-community/datetimepicker';
 import { supabase } from '../lib/supabase';
 import { useAppTheme } from '../theme/ThemeContext';
+import { scheduleTherapyReminder } from '../utils/notifications';
 
 const weekDays = [
     { label: 'Mon', value: 1 },
@@ -12,7 +13,7 @@ const weekDays = [
     { label: 'Thu', value: 4 },
     { label: 'Fri', value: 5 },
     { label: 'Sat', value: 6 },
-    { label: 'Sun', value: 7 },
+    { label: 'Sun', value: 0 },
 ]
 
 export default function TherapyFormScreen({ route, navigation }) {
@@ -34,6 +35,8 @@ export default function TherapyFormScreen({ route, navigation }) {
     const [endDate, setEndDate] = useState(null);
     const [saving, setSaving] = useState(false);
     const [keyboardHeight, setKeyboardHeight] = useState(0);
+    const [reminderMinutes, setReminderMinutes] = useState(null);
+
 
     useEffect(() => {
         if(!isEditing) return;
@@ -76,6 +79,7 @@ export default function TherapyFormScreen({ route, navigation }) {
             setDuration(String(data.duration ?? ''));
             setRecurrence(data.recurrence ?? 'none');
             setRecurrenceDays(data.recurrence_days ?? []);
+            setReminderMinutes(data.reminder_minutes ?? null);
 
             if (data.start_date) {
                 const [year, month, day] =
@@ -137,8 +141,8 @@ export default function TherapyFormScreen({ route, navigation }) {
             mode: 'date',
             display: 'default',
 
-            onChange: (event, selectedDate) => {
-                if (event.type === 'set' && selectedDate != null) {
+            onValueChange: (_, selectedDate) => {
+                if (selectedDate != null) {
                    setStartDate(selectedDate);
                 }
 
@@ -153,8 +157,8 @@ export default function TherapyFormScreen({ route, navigation }) {
             display: 'default',
             is24Hour: true,
 
-            onChange: (event, selectedTime) => {
-                if(event.type === 'set' && selectedTime != null){
+            onValueChange: (_, selectedTime) => {
+                if(selectedTime != null){
                     setStartTime(selectedTime);
                 }
             },
@@ -163,13 +167,13 @@ export default function TherapyFormScreen({ route, navigation }) {
 
     const openEndDatePicker = () => {
         DateTimePickerAndroid.open({
-            value: endDate ?? new Date(),
+            value: endDate ?? startDate,
             mode: 'date',
             display: 'default',
             minimumDate: startDate,
 
-            onChange: (event, selectedDate) => {
-                if (event.type === 'set' && selectedDate != null) {
+            onValueChange: (_, selectedDate) => {
+                if (selectedDate != null) {
                    setEndDate(selectedDate);
 
                    setErrors(prev => ({
@@ -227,6 +231,10 @@ export default function TherapyFormScreen({ route, navigation }) {
                 'End date cannot be before start date.';
         }
 
+        if(reminderMinutes !== null && !startTime) {
+            newErrors.reminder = 'Please select start time to enable reminders.';
+        }
+
         setErrors(newErrors);
         return Object.keys(newErrors).length === 0;
     }
@@ -277,6 +285,7 @@ export default function TherapyFormScreen({ route, navigation }) {
                     ? recurrenceDays
                     : [],
                 end_date: formattedEndDate,
+                reminder_minutes: reminderMinutes,
             };
 
             let result;
@@ -288,7 +297,7 @@ export default function TherapyFormScreen({ route, navigation }) {
                     .update(therapyData)
                     .eq('id', therapyId)
                     .eq('user_id', user.id)
-                    .select('id')
+                    .select('*')
                     .single();
 
             } else {
@@ -299,7 +308,7 @@ export default function TherapyFormScreen({ route, navigation }) {
                         ...therapyData,
                         user_id: user.id,
                     })
-                    .select('id')
+                    .select('*')
                     .single();
             }
 
@@ -312,6 +321,15 @@ export default function TherapyFormScreen({ route, navigation }) {
                     ? 'Therapy updated successfully!'
                     : 'Therapy created successfully!'
             );
+
+            try {
+                await scheduleTherapyReminder(result.data);
+            } catch (notificationError) {
+                console.log(
+                    'Reminder scheduling error:',
+                    notificationError.message
+                );
+            }
 
             navigation.goBack();
 
@@ -423,6 +441,27 @@ export default function TherapyFormScreen({ route, navigation }) {
                             : 'Select start time...'}
                     </Text>
                 </Pressable>
+                <Text style={styles.label}>Reminder</Text>
+                <View style={styles.pickerContainer}>
+                    <Picker
+                      selectedValue={reminderMinutes}
+                      onValueChange={(value) => setReminderMinutes(value)}
+                      style={{ color: theme.text }}
+                      dropdownIconColor={theme.primary}
+                    >
+                        <Picker.Item label='No reminder' value={null} />
+                        <Picker.Item label='5 minutes before' value={5} />
+                        <Picker.Item label='15 minutes before' value={15} />
+                        <Picker.Item label='30 minutes before' value={30} />
+                        <Picker.Item label='1 hour before' value={60} />
+                    </Picker>
+
+                </View>
+                {errors.reminder && (
+                    <Text style={styles.errorText}>
+                        {errors.reminder}
+                    </Text>
+                )}
                 <Text style={styles.label}>Repeat</Text>
                 <View style={styles.pickerContainer}>
                     <Picker

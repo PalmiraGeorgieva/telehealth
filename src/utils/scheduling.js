@@ -29,6 +29,10 @@ export const getNextOccurrence = (therapy, now = new Date()) => {
     const end = therapy.end_date ? new Date(`${therapy.end_date}T23:59:59`) : null;
     const recurrence = therapy.recurrence || 'none';
 
+    if (!Number.isFinite(start.getTime()) || !Number.isFinite(now.getTime()) || (end && !Number.isFinite(end.getTime()))){
+        return null;
+    }
+
     if (recurrence === 'none') {
         return start >= now ? start : null;
     }
@@ -49,7 +53,7 @@ export const getNextOccurrence = (therapy, now = new Date()) => {
 
     const originalDay = start.getDate();
 
-    while(true) {
+    for (let i = 0; i < 32; i++)  {
         if(end && candidate > end) {
             return null;
         }
@@ -91,4 +95,5 @@ export const getNextOccurrence = (therapy, now = new Date()) => {
 
         candidate.setDate(candidate.getDate() + 1);
     }
+    return null;
 };

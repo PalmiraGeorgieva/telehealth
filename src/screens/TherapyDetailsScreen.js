@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabase';
 import { useCallback, useState } from 'react';
 import { useAppTheme } from '../theme/ThemeContext';
 import { formatRecurrence} from '../utils/scheduling';
+import { cancelTherapyReminders } from '../utils/notifications';
 
 export default function TherapyDetailsScreen({ route, navigation }) {
     const { theme, isDark } = useAppTheme();
@@ -98,6 +99,14 @@ export default function TherapyDetailsScreen({ route, navigation }) {
 
                         if(!data || data.length === 0) {
                             throw new Error('Therapy not found or deletion not allowed.');
+                        }
+                        try {
+                            await cancelTherapyReminders(therapyId);
+                        } catch (notificationError) {
+                            console.log(
+                                'Reminder cancellation error:',
+                                notificationError.message
+                            );
                         }
 
                         navigation.goBack();

@@ -1,4 +1,4 @@
-import { View, Text, Image, Switch, StyleSheet, Pressable, ActivityIndicator } from 'react-native';
+import { View, Text, Image, Switch, StyleSheet, Pressable, ActivityIndicator, TouchableOpacity } from 'react-native';
 import { useState, useCallback} from 'react';
 import { supabase } from '../lib/supabase';
 import { useFocusEffect } from '@react-navigation/native';
@@ -7,6 +7,7 @@ import { useAppTheme } from '../theme/ThemeContext';
 import { Ionicons } from '@expo/vector-icons';
 import * as ImageManipulator from 'expo-image-manipulator';
 import { decode } from 'base64-arraybuffer';
+import { cancelUserReminders } from '../utils/notifications';
 
 export default function ProfileScreen() {
     const [loading, setLoading] = useState(false);
@@ -164,13 +165,21 @@ export default function ProfileScreen() {
         setError('');
 
         try {
+            const { data: { user }, error: userError } = await supabase.auth.getUser();
+
+            if(userError) throw userError;
+
+            if (user) {
+                await cancelUserReminders(user.id);
+            }
+
             const { error: signOutError } = await supabase.auth.signOut();
 
-            if (signOutError) {
+            if(signOutError) {
                 setError(signOutError.message);
                 return;
             }
-            console.log('Logout successful');
+            console.log('Logout succesful');
 
         } catch (error) {
             setError(error.message || 'Logout failed.');

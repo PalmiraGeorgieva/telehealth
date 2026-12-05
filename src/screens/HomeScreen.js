@@ -6,6 +6,7 @@ import { useAppTheme } from '../theme/ThemeContext';
 import { Ionicons } from '@expo/vector-icons';
 import SwipeableTherapyCard from '../components/SwipeableTherapyCard';
 import { getNextOccurrence } from '../utils/scheduling';
+import { cancelTherapyReminders } from '../utils/notifications';
 
 export default function HomeScreen({ navigation }) {
     const { theme } = useAppTheme();
@@ -107,6 +108,14 @@ export default function HomeScreen({ navigation }) {
                             if (!data?.length) {
                                 throw new Error(
                                     'Therapy could not be deleted.'
+                                );
+                            }
+                            try {
+                                await cancelTherapyReminders(therapyId);
+                            } catch (notificationError) {
+                                console.log(
+                                    'Reminder cancellation error:',
+                                    notificationError.message
                                 );
                             }
 
