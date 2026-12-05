@@ -29,7 +29,7 @@ SoftUni - [React Native Course](https://softuni.bg/trainings/5152/react-native-o
 
 An internet connection is required to access the backend services.
 
-The current release has been tested on a physical Android device.
+The published v1.0.0 release has been tested on a physical Android device. Version 1.1.0 is under preparation; standalone APK testing is pending.
 
 ## Key Features
 
@@ -43,7 +43,12 @@ The current release has been tested on a physical Android device.
 - Pull-to-refresh functionality
 - Swipe gestures for quick actions
 - Form validation
-- Native date picker
+- Native date and time pickers
+- Daily, weekly, and monthly recurring therapies
+- Optional recurrence end date
+- Automatic next-session calculation
+- Local therapy reminders (5, 15, 30, or 60 minutes before a session)
+- Reminder synchronization on login and app startup
 - Therapy type selection
 - Profile photo selection and upload
 - Persistent Light and Dark themes
@@ -52,6 +57,8 @@ The current release has been tested on a physical Android device.
 
 
 ## Screenshots
+
+The following screenshots show the v1.0.0 interface.
 
 ### Dashboard – Light & Dark Mode
 
@@ -74,6 +81,14 @@ The current release has been tested on a physical Android device.
   <img src="screenshots/therapies.png" width="240" alt="Therapies List" />
   <img src="screenshots/therapy-details.png" width="240" alt="Therapy Details" />
   <img src="screenshots/therapy-form.png" width="240" alt="Create Therapy" />
+</p>
+
+### Recurring Therapies & Notifications – v1.1.0
+
+<p align="center">
+  <img src="screenshots/weekly-recurrence.png" width="240" alt="Weekly Therapy Scheduling" />
+  <img src="screenshots/recurrence-options.png" width="240" alt="Therapy Recurrence Options" />
+  <img src="screenshots/reminder-options.png" width="240" alt="Therapy Reminder Options" />
 </p>
 
 ### User Profile & Settings
@@ -100,6 +115,9 @@ The current release has been tested on a physical Android device.
 | Expo Image Manipulator | Image processing |
 | React Native Gesture Handler | Swipe gestures |
 | React Native Reanimated | Gesture animations |
+| Expo Notifications | Local therapy reminders |
+| React Native Community DateTimePicker | Native date and time selection |
+| React Native Picker | Therapy type, recurrence, and reminder selection |
 | EAS Build | Android APK generation |
 
 ## Installation and Local Development
@@ -179,9 +197,9 @@ and Productivity
 Telehealth helps parents, caregivers, and individuals organize
 therapy information in a centralized mobile application.
 Users can create, view, update, and delete therapy records,
-including their type, description, duration, and start date.
+including their type, description, duration, start date, optional start time, recurrence schedule, and reminder preferences.
 The dashboard provides an overview of upcoming therapies,
-making therapy management more convenient and accessible.
+making therapy management more convenient and accessible. Recurring sessions are calculated automatically, and optional local notifications remind users before scheduled sessions.
 
 ## 2. User Access & Permissions
 
@@ -231,7 +249,7 @@ authenticated user ID.
    their credentials.
 7. Successful login provides access to the main application.
 8. On logout, the authentication session is cleared and
-   the guest navigation structure is displayed.
+   the guest navigation structure is displayed. Pending therapy reminders are cancelled on logout.
 
 ### Session Persistence
 
@@ -242,6 +260,8 @@ listens for authentication state changes.
 
 Users with a valid persisted session can access the
 application without entering their credentials again.
+
+Reminder schedules are synchronized for the authenticated user on login and app startup.
 
 ## 4. Navigation Structure
 
@@ -333,6 +353,9 @@ from Supabase and displays:
 - Description
 - Duration
 - Start date
+- Start time, when specified
+- Recurrence schedule and optional end date
+- Reminder preference
 
 Users can edit or delete the selected therapy.
 
@@ -366,6 +389,11 @@ The main database table is `therapies`.
 | description | Text | Therapy description |
 | duration | Integer | Duration in minutes |
 | start_date | Date | Therapy start date |
+| start_time | Time | Optional session start time |
+| recurrence | Text | none, daily, weekly, or monthly; defaults to none |
+| recurrence_days | Integer[] | Selected weekly days (0 = Sunday, 6 = Saturday) |
+| end_date | Date | Optional inclusive recurrence end date |
+| reminder_minutes | Integer | Optional reminder offset: 5, 15, 30, or 60 |
 | created_at | Timestamp | Record creation time |
 
 ### Data Security
@@ -396,7 +424,7 @@ Data is displayed in:
 
 The dashboard displays the total number of therapies,
 the number of upcoming therapies, and the next therapy
-based on its start date.
+based on the next calculated occurrence. Expired schedules and past non-recurring sessions are excluded from the upcoming overview. Monthly recurrence uses the last day of shorter months when necessary.
 
 ### Create (POST)
 
@@ -405,7 +433,7 @@ Users select Add Therapy and complete the therapy form.
 After successful validation, the application inserts
 the new record into Supabase using `insert()`.
 
-The record is associated with the authenticated user's ID.
+The record is associated with the authenticated user's ID. If a reminder is configured, the application attempts to schedule local notifications.
 
 After saving, the application returns to the previous
 screen and refreshes the relevant data.
@@ -419,7 +447,7 @@ The therapy ID is passed to the Therapy Form screen.
 
 Existing information is loaded and displayed in the form.
 
-After validation, the record is updated using `update()`.
+After validation, the record is updated using `update()`. Existing pending reminders for the therapy are cancelled and replaced according to the updated schedule.
 
 The relevant screens refresh their data after navigation.
 
@@ -433,7 +461,7 @@ A confirmation dialog is displayed before deletion.
 After confirmation, the record is removed from Supabase
 using `delete()`.
 
-The interface is updated to reflect the deleted record.
+Pending reminders associated with the deleted therapy are cancelled. The interface is updated to reflect the deleted record.
 
 ## 8. Forms & Validation
 
@@ -447,7 +475,9 @@ The application includes standard text inputs and
 non-standard input components:
 
 - Therapy type picker
-- Native date picker
+- Native date and time pickers
+- Recurrence and reminder pickers
+- Weekly day selection controls
 
 The therapy form supports scrolling and keyboard-aware
 spacing to prevent the keyboard from covering form fields.
@@ -478,6 +508,11 @@ spacing to prevent the keyboard from covering form fields.
 | Description | Required |
 | Duration | Required, positive integer |
 | Start Date | Selected through a native date picker |
+| Start Time | Optional; required when a reminder is enabled |
+| Recurrence | None, daily, weekly, or monthly |
+| Weekly Days | At least one day required for weekly recurrence |
+| End Date | Optional for recurring therapies; cannot precede the start date |
+| Reminder | None, 5, 15, 30, or 60 minutes |
 
 The same Therapy Form component is used for both
 creating and updating therapy records.
@@ -504,13 +539,26 @@ and uploaded to Supabase Storage.
 The profile photo is retrieved when the user returns
 to the Profile screen.
 
-### Native Date Picker
+### Native Date and Time Pickers
 
 The application uses a native Android date picker
-to select the therapy start date.
+to select the therapy start date, optional start time, and optional recurrence end date.
 
 This provides a familiar and convenient date selection
 experience.
+
+### Local Notifications
+
+Expo Notifications is used to schedule local therapy reminders on the device. Users can choose a reminder offset of 5, 15, 30, or 60 minutes before a session.
+
+- A start time is required to enable reminders.
+- Recurring reminders are scheduled within a rolling 90-day reminder horizon, subject to the recurrence end date.
+- Past reminder times are skipped.
+- Editing or deleting a therapy cancels its existing pending reminders.
+- Logout cancels the user's pending therapy reminders; login and app startup synchronize them again.
+- Notification permission is requested before scheduling.
+
+Reminders are local, not remote push notifications. The rolling schedule is refreshed on login and app startup, not continuously in the background. Delivery depends on device permissions and Android settings. The Android configuration declares `SCHEDULE_EXACT_ALARM`; this does not guarantee that the permission is granted. Standalone v1.1.0 APK delivery testing is pending.
 
 ### Gestures and Animations
 
@@ -534,7 +582,7 @@ without restarting the application.
 3. The Home Dashboard displays the therapy overview.
 4. The user opens the Therapies tab.
 5. The user selects Add Therapy.
-6. The user completes and submits the therapy form.
+6. The user completes the therapy form, optionally selects a recurrence schedule and reminder, and submits it.
 7. The newly created therapy appears in the list.
 8. The user selects the therapy to view its details.
 9. The user can edit or delete the therapy.
@@ -579,6 +627,10 @@ The details screen handles unavailable therapy records.
 - Image selection cancellation handling
 - Media library permission handling
 - Profile image upload error handling
+- Weekly recurrence and end date validation
+- Skipping past reminder times
+- Notification permission and scheduling error handling
+- Reminder cancellation and synchronization during authentication changes
 
 ---
 
@@ -601,15 +653,14 @@ The application includes:
 
 Planned improvements include:
 
-- Recurring therapy schedules
-- Local notifications and therapy reminders
 - Therapy calendar view
-- Improved email validation
 - Extended therapy management features
 
 ## Project Status
 
-Current release: **v1.0.0**
+Current published APK release: **v1.0.0**
+
+Current source version: **v1.1.0** (standalone Android build and testing pending)
 
 Platform: **Android**
 
