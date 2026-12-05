@@ -5,6 +5,7 @@ import {
 
 import { useAppTheme } from "../theme/ThemeContext";
 import { Ionicons } from '@expo/vector-icons';
+import { isValidEmail } from "../utils/validation";
 
 import { supabase } from "../lib/supabase";
 
@@ -20,12 +21,11 @@ export default function LoginScreen({ navigation }) {
   const handleLogin = async () => {
     const newErrors = {};
 
-    if(!email.trim()) {
+    if (!email.trim()) {
       newErrors.email = 'Email is required.';
-    }else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      newErrors.email = 'Enter a valid email address.';
+    } else if (!isValidEmail(email)) {
+      newErrors.email = 'Please enter a valid email address.';
     }
-
     if (!password) {
       newErrors.password = 'Password is required.';
     }
@@ -95,11 +95,8 @@ export default function LoginScreen({ navigation }) {
           onChangeText={(value) => {
             setEmail(value);
 
-            if (
-              errors.email &&
-              /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim())
-            ) {
-              setErrors(prev => ({
+            if (errors.email && isValidEmail(value)) {
+              setErrors((prev) => ({
                 ...prev,
                 email: '',
               }));

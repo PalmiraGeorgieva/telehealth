@@ -4,6 +4,7 @@ import { Text, TextInput, Pressable, StyleSheet, ScrollView, KeyboardAvoidingVie
 import { supabase } from "../lib/supabase";
 import { useAppTheme } from "../theme/ThemeContext";
 import { Ionicons } from "@expo/vector-icons";
+import { isValidEmail } from "../utils/validation";
 
 export default function RegisterScreen({ navigation}) {
     const { theme, isDark, toggleTheme } = useAppTheme();
@@ -20,7 +21,7 @@ export default function RegisterScreen({ navigation}) {
 
         if (!email.trim()) {
             newErrors.email = 'Email is required.';
-        } else if (!/\S+@\S+\.\S+/.test(email.trim())) {
+        } else if (!isValidEmail(email)) {
             newErrors.email = 'Please enter a valid email address.';
         }
 
@@ -41,7 +42,8 @@ export default function RegisterScreen({ navigation}) {
     };
 
     const handleRegister = async () => {
-        if (!validateForm()) {
+
+        if (loading || !validateForm()) {
             return;
         }
 
@@ -125,10 +127,7 @@ export default function RegisterScreen({ navigation}) {
                     onChangeText={(value) => {
                         setEmail(value);
 
-                        if (
-                            errors.email &&
-                            /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim())
-                        ) {
+                        if (errors.email && isValidEmail(value)) {
                             setErrors((prev) => ({
                                 ...prev,
                                 email: '',

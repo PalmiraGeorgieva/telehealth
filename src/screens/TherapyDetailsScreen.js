@@ -1,9 +1,11 @@
 import { View, Text, StyleSheet, ScrollView, ActivityIndicator, Pressable, Alert } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { supabase } from '../lib/supabase';
 import { useCallback, useState } from 'react';
 import { useAppTheme } from '../theme/ThemeContext';
+import { formatRecurrence} from '../utils/scheduling';
+import { cancelTherapyReminders } from '../utils/notifications';
 
 export default function TherapyDetailsScreen({ route, navigation }) {
     const { theme, isDark } = useAppTheme();
@@ -98,6 +100,14 @@ export default function TherapyDetailsScreen({ route, navigation }) {
                         if(!data || data.length === 0) {
                             throw new Error('Therapy not found or deletion not allowed.');
                         }
+                        try {
+                            await cancelTherapyReminders(therapyId);
+                        } catch (notificationError) {
+                            console.log(
+                                'Reminder cancellation error:',
+                                notificationError.message
+                            );
+                        }
 
                         navigation.goBack();
                     } catch(error){
@@ -164,6 +174,16 @@ export default function TherapyDetailsScreen({ route, navigation }) {
                 </View>
                 <View style={styles.infoRow}>
                     <Ionicons
+                        name='alarm-outline'
+                        size={20}
+                        color={theme.primary}
+                    />
+                    <Text style={styles.infoText}>
+                        {therapy.start_time?.slice(0, 5) || 'No time specified'}
+                    </Text>
+                </View>
+                <View style={styles.infoRow}>
+                    <Ionicons
                       name='time-outline'
                       size={20}
                       color={theme.primary}
@@ -172,6 +192,28 @@ export default function TherapyDetailsScreen({ route, navigation }) {
                         {therapy.duration} minutes
                     </Text>
                 </View>
+                <View style={styles.infoRow}>
+                    <Ionicons
+                      name='repeat-outline'
+                      size={20}
+                      color={theme.primary}
+                    />
+                    <Text style={styles.infoText}>
+                        {formatRecurrence(therapy.recurrence, therapy.recurrence_days)}
+                    </Text>
+                </View>
+                {therapy.recurrence !== 'none' && therapy.end_date && (
+                    <View style={styles.infoRow}>
+                        <MaterialCommunityIcons
+                          name='calendar-check-outline'
+                          size={20}
+                          color={theme.primary}
+                        />
+                        <Text style={styles.infoText}>
+                            Ends on {formatdate(therapy.end_date)}
+                        </Text>
+                    </View>
+                )}
                 <View style={styles.divider} />
                <Text style={styles.sectionTitle}>
                 Description

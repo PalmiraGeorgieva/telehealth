@@ -15,6 +15,7 @@ import { useEffect, useState } from "react";
 import { ActivityIndicator, View } from "react-native";
 import { supabase } from '../lib/supabase';
 import { useAppTheme } from "../theme/ThemeContext";
+import { syncUserReminders, resumeReminderScheduling } from "../utils/notifications";
 
 
 const Stack = createNativeStackNavigator();
@@ -81,6 +82,30 @@ export default function AppNavigator() {
 
         return () => subscription.unsubscribe();
     }, []);
+
+    const userId = session?.user?.id;
+
+    useEffect(() => {
+        if (!userId) return;
+
+        resumeReminderScheduling();
+
+        let active = true;
+
+        const syncReminders = async () => {
+            try {
+                await syncUserReminders(userId, () => active);
+            } catch (error) {
+                console.log('Reminder sync error:', error.message);
+            }
+        };
+
+        syncReminders();
+
+        return () => {
+            active = false;
+        }
+    }, [userId]);
 
     if(loading) {
         return (

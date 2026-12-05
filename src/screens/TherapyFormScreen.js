@@ -4,6 +4,17 @@ import { Picker } from '@react-native-picker/picker';
 import {DateTimePickerAndroid} from '@react-native-community/datetimepicker';
 import { supabase } from '../lib/supabase';
 import { useAppTheme } from '../theme/ThemeContext';
+import { scheduleTherapyReminder } from '../utils/notifications';
+
+const weekDays = [
+    { label: 'Mon', value: 1 },
+    { label: 'Tue', value: 2 },
+    { label: 'Wed', value: 3 },
+    { label: 'Thu', value: 4 },
+    { label: 'Fri', value: 5 },
+    { label: 'Sat', value: 6 },
+    { label: 'Sun', value: 0 },
+]
 
 export default function TherapyFormScreen({ route, navigation }) {
     const { theme, isDark } = useAppTheme();
@@ -18,8 +29,14 @@ export default function TherapyFormScreen({ route, navigation }) {
     const [errors, setErrors] = useState({});
     const [therapyType, setTherapyType] = useState('');
     const [startDate, setStartDate] = useState(new Date());
+    const [startTime, setStartTime] = useState(null);
+    const [recurrence, setRecurrence] = useState('none');
+    const [recurrenceDays, setRecurrenceDays] = useState([]);
+    const [endDate, setEndDate] = useState(null);
     const [saving, setSaving] = useState(false);
     const [keyboardHeight, setKeyboardHeight] = useState(0);
+    const [reminderMinutes, setReminderMinutes] = useState(null);
+
 
     useEffect(() => {
         if(!isEditing) return;
@@ -60,12 +77,35 @@ export default function TherapyFormScreen({ route, navigation }) {
             setTherapyType(data.therapy_type ?? '');
             setDescription(data.description ?? '');
             setDuration(String(data.duration ?? ''));
+            setRecurrence(data.recurrence ?? 'none');
+            setRecurrenceDays(data.recurrence_days ?? []);
+            setReminderMinutes(data.reminder_minutes ?? null);
 
             if (data.start_date) {
                 const [year, month, day] =
                     data.start_date.split('-').map(Number);
 
                 setStartDate(new Date(year, month - 1, day));
+            }
+
+            if(data.start_time) {
+                const [hours, minutes] = data.start_time.split(':').map(Number);
+
+                const time = new Date();
+                time.setHours(hours, minutes, 0, 0);
+
+                setStartTime(time);
+            } else {
+                setStartTime(null);
+            }
+
+            if (data.end_date) {
+                const [year, month, day] =
+                    data.end_date.split('-').map(Number);
+
+                setEndDate(new Date(year, month - 1, day));
+            } else {
+                setEndDate(null);
             }
         };
         loadTherapy();
@@ -101,13 +141,56 @@ export default function TherapyFormScreen({ route, navigation }) {
             mode: 'date',
             display: 'default',
 
-            onChange: (event, selectedDate) => {
-                if (event.type === 'set' && selectedDate != null) {
+            onValueChange: (_, selectedDate) => {
+                if (selectedDate != null) {
                    setStartDate(selectedDate);
                 }
 
             },
         });
+    };
+
+    const openTimePicker = () => {
+        DateTimePickerAndroid.open({
+            value: startTime ?? new Date(),
+            mode: 'time',
+            display: 'default',
+            is24Hour: true,
+
+            onValueChange: (_, selectedTime) => {
+                if(selectedTime != null){
+                    setStartTime(selectedTime);
+                }
+            },
+        });
+    };
+
+    const openEndDatePicker = () => {
+        DateTimePickerAndroid.open({
+            value: endDate ?? startDate,
+            mode: 'date',
+            display: 'default',
+            minimumDate: startDate,
+
+            onValueChange: (_, selectedDate) => {
+                if (selectedDate != null) {
+                   setEndDate(selectedDate);
+
+                   setErrors(prev => ({
+                    ...prev,
+                    endDate: '',
+                   }));
+                }
+            }
+        });
+    };
+
+    const toggleDay = (day) => {
+        setRecurrenceDays(prev => prev.includes(day) ? prev.filter(item => item !== day) : [...prev, day]);
+        setErrors(prev => ({
+            ...prev,
+            recurrenceDays: '',
+        }));
     };
 
     const validateForm = () => {
@@ -135,6 +218,22 @@ export default function TherapyFormScreen({ route, navigation }) {
         if (!therapyType) {
             newErrors.therapyType = 'Please select a therapy type.';
         }
+        if (recurrence === 'weekly' && recurrenceDays.length === 0) {
+            newErrors.recurrenceDays = 'Please select at least one day.';
+        }
+        if (
+            recurrence !== 'none' &&
+            endDate &&
+            endDate.toDateString() !== startDate.toDateString() &&
+            endDate < startDate
+        ) {
+            newErrors.endDate =
+                'End date cannot be before start date.';
+        }
+
+        if(reminderMinutes !== null && !startTime) {
+            newErrors.reminder = 'Please select start time to enable reminders.';
+        }
 
         setErrors(newErrors);
         return Object.keys(newErrors).length === 0;
@@ -160,6 +259,19 @@ export default function TherapyFormScreen({ route, navigation }) {
             const day = String(startDate.getDate()).padStart(2, '0');
 
             const formattedDate = `${year}-${month}-${day}`;
+            const formattedTime = startTime
+              ? `${String(startTime.getHours()).padStart(2, '0')}:${String(startTime.getMinutes()).padStart(2, '0')}:00`
+              : null
+            ;
+
+            const formattedEndDate =
+                recurrence !== 'none' && endDate
+                    ? `${endDate.getFullYear()}-${String(
+                        endDate.getMonth() + 1
+                    ).padStart(2, '0')}-${String(
+                        endDate.getDate()
+                    ).padStart(2, '0')}`
+                    : null;
 
             const therapyData = {
                 name: name.trim(),
@@ -167,6 +279,13 @@ export default function TherapyFormScreen({ route, navigation }) {
                 description: description.trim(),
                 duration: Number(duration),
                 start_date: formattedDate,
+                start_time: formattedTime,
+                recurrence: recurrence,
+                recurrence_days: recurrence === 'weekly'
+                    ? recurrenceDays
+                    : [],
+                end_date: formattedEndDate,
+                reminder_minutes: reminderMinutes,
             };
 
             let result;
@@ -178,7 +297,7 @@ export default function TherapyFormScreen({ route, navigation }) {
                     .update(therapyData)
                     .eq('id', therapyId)
                     .eq('user_id', user.id)
-                    .select('id')
+                    .select('*')
                     .single();
 
             } else {
@@ -189,7 +308,7 @@ export default function TherapyFormScreen({ route, navigation }) {
                         ...therapyData,
                         user_id: user.id,
                     })
-                    .select('id')
+                    .select('*')
                     .single();
             }
 
@@ -202,6 +321,15 @@ export default function TherapyFormScreen({ route, navigation }) {
                     ? 'Therapy updated successfully!'
                     : 'Therapy created successfully!'
             );
+
+            try {
+                await scheduleTherapyReminder(result.data);
+            } catch (notificationError) {
+                console.log(
+                    'Reminder scheduling error:',
+                    notificationError.message
+                );
+            }
 
             navigation.goBack();
 
@@ -296,9 +424,126 @@ export default function TherapyFormScreen({ route, navigation }) {
                 <Text style={styles.dateText}>
                     {startDate.toLocaleDateString('bg-BG')}
                 </Text>
-             </Pressable>
+                </Pressable>
+                <Text style={styles.label}>Start Time</Text>
 
-            <Text style={styles.label}>Description *</Text>
+                <Pressable
+                    style={styles.dateButton}
+                    onPress={openTimePicker}
+                >
+                    <Text style={styles.dateText}>
+                        {startTime
+                            ? startTime.toLocaleTimeString('bg-BG', {
+                                hour: '2-digit',
+                                minute: '2-digit',
+                                hour12: false,
+                            })
+                            : 'Select start time...'}
+                    </Text>
+                </Pressable>
+                <Text style={styles.label}>Reminder</Text>
+                <View style={styles.pickerContainer}>
+                    <Picker
+                      selectedValue={reminderMinutes}
+                      onValueChange={(value) => setReminderMinutes(value)}
+                      style={{ color: theme.text }}
+                      dropdownIconColor={theme.primary}
+                    >
+                        <Picker.Item label='No reminder' value={null} />
+                        <Picker.Item label='5 minutes before' value={5} />
+                        <Picker.Item label='15 minutes before' value={15} />
+                        <Picker.Item label='30 minutes before' value={30} />
+                        <Picker.Item label='1 hour before' value={60} />
+                    </Picker>
+
+                </View>
+                {errors.reminder && (
+                    <Text style={styles.errorText}>
+                        {errors.reminder}
+                    </Text>
+                )}
+                <Text style={styles.label}>Repeat</Text>
+                <View style={styles.pickerContainer}>
+                    <Picker
+                       selectedValue={recurrence}
+                       onValueChange={(value) => setRecurrence(value)}
+                       style={styles.picker}
+                       dropdownIconColor={theme.primary}
+                    >
+                        <Picker.Item label='Does not repeat' value='none'/>
+                        <Picker.Item label='Daily' value='daily'/>
+                        <Picker.Item label='Weekly' value='weekly'/>
+                        <Picker.Item label='Monthly' value='monthly'/>
+                    </Picker>
+                </View>
+                {recurrence === 'weekly' && (
+                    <View>
+                        <Text style={styles.label}>Repeat on *</Text>
+                        <View style={styles.daysContainer}>
+                            {weekDays.map(day => (
+                                <Pressable
+                                  key={day.value}
+                                  style={[
+                                    styles.dayButton,
+                                    recurrenceDays.includes(day.value) &&
+                                        styles.selectedDayButton
+                                  ]}
+                                  onPress={() => toggleDay(day.value)}
+                                >
+                                   <Text style={[
+                                       styles.dayText,
+                                       recurrenceDays.includes(day.value) &&
+                                        styles.selectedDayText
+
+                                   ]}>{day.label}</Text>
+                                </Pressable>
+                            ))}
+                        </View>
+                        {errors.recurrenceDays ? (
+                            <Text style={styles.errorText}>
+                                {errors.recurrenceDays}
+                            </Text>
+                        ) : null}
+                    </View>
+                )}
+
+                {recurrence !== 'none' && (
+                    <>
+                        <Text style={styles.label}>End Date</Text>
+                        <Pressable
+                            style={styles.dateButton}
+                            onPress={openEndDatePicker}
+                        >
+                            <Text style={styles.dateText}>
+                                {endDate
+                                    ? endDate.toLocaleDateString('bg-BG')
+                                    : 'Select end date...'}
+                            </Text>
+                        </Pressable>
+                        {endDate && (
+                            <Pressable
+                                onPress={() => {
+                                    setEndDate(null);
+                                    setErrors(prev => ({
+                                        ...prev,
+                                        endDate: '',
+                                    }))
+                                }}
+                            >
+                                <Text style={{ color: theme.primary }}>
+                                    Clear end date
+                                </Text>
+                            </Pressable>
+                        )}
+                        {errors.endDate ? (
+                            <Text style={styles.errorText}>
+                                {errors.endDate}
+                            </Text>
+                        ) : null}
+                    </>
+                        )}
+
+                <Text style={styles.label}>Description *</Text>
             <TextInput
                style={[styles.input, styles.textArea]}
                placeholder='Describe your therapy...'
@@ -455,5 +700,39 @@ const createStyles = (theme, isDark) => StyleSheet.create({
     dateText: {
         fontSize: 16,
         color: theme.text,
+    },
+    daysContainer: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        gap: 4,
+        marginBottom: 12,
+    },
+
+    dayButton: {
+        flex: 1,
+        aspectRatio: 1,
+        borderRadius: 50,
+        borderWidth: 1,
+        borderColor: theme.primary,
+        backgroundColor: theme.surface,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    selectedDayButton: {
+        backgroundColor: theme.primary,
+    },
+    dayText: {
+        color: theme.primary,
+        fontWeight: '600',
+        fontSize: 11,
+    },
+    selectedDayText: {
+        color: isDark ? theme.background : '#FFF',
+    },
+    clearDateText: {
+        color: theme.danger,
+        fontSize: 13,
+        textAlign: 'right',
+        marginBottom: 12,
     },
 });
